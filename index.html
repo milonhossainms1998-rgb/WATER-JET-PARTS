@@ -1068,6 +1068,18 @@
         body.entry-view #btn-print-pdf {
             display: none !important;
         }
+
+        .bu-finish-pending-row { cursor:pointer; }
+        .bu-finish-pending-row:hover { background:#fff7ed !important; }
+        .bu-finish-edit-btn { border:1px solid #f59e0b; background:#fff7ed; color:#9a3412; border-radius:5px; padding:5px 7px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+        .bu-finish-edit-btn:active { background:#fed7aa; }
+        .bu-finish-modal-backdrop { position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,.58); display:none; align-items:center; justify-content:center; padding:16px; }
+        .bu-finish-modal { width:min(440px,100%); background:#fff; border-radius:14px; padding:20px; box-shadow:0 18px 50px rgba(0,0,0,.28); }
+        .bu-finish-modal h3 { margin:0 0 8px; color:#0f172a; }
+        .bu-finish-modal .bu-finish-field { display:grid; gap:6px; margin-top:12px; }
+        .bu-finish-modal input,.bu-finish-modal select { width:100%; min-height:42px; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:16px; box-sizing:border-box; }
+        .bu-finish-modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+
     </style>
 </head>
 <body>
@@ -1484,6 +1496,8 @@
                     <th rowspan="2">Total Density</th>
                     <th rowspan="2">RPM</th>
                     <th rowspan="2">Length</th>
+                    <th rowspan="2">Balance Length</th>
+                    <th rowspan="2">Low Length</th>
                     <th colspan="3">Runing</th>
                     <th colspan="3">Finish / Cutting</th>
                     <th rowspan="2">New / Cutting</th>
@@ -1510,6 +1524,16 @@
             </thead>
             <tbody id="beam-upload-list-body"></tbody>
         </table>
+    </div>
+    <div id="bu-finish-modal-backdrop" class="bu-finish-modal-backdrop" onclick="if(event.target===this) closeBeamFinishModal()">
+        <div class="bu-finish-modal" role="dialog" aria-modal="true" aria-labelledby="bu-finish-modal-title">
+            <h3 id="bu-finish-modal-title">Finish / Cutting Details</h3>
+            <div id="bu-finish-modal-record-label" style="color:#64748b;font-size:13px;"></div>
+            <div class="bu-finish-field"><label for="bu-modal-fin-date">Finish Date</label><input type="date" id="bu-modal-fin-date"></div>
+            <div class="bu-finish-field"><label for="bu-modal-fin-time">Finish Time</label><input type="time" id="bu-modal-fin-time"></div>
+            <div class="bu-finish-field"><label for="bu-modal-fin-shift">Finish Shift</label><select id="bu-modal-fin-shift"><option value="">Select Shift</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+            <div class="bu-finish-modal-actions"><button type="button" class="btn btn-print" onclick="closeBeamFinishModal()">Cancel</button><button type="button" class="btn btn-save" onclick="saveBeamFinishDetails()">Save</button></div>
+        </div>
     </div>
 </div>
 
@@ -3672,7 +3696,16 @@
     }
 
     function onBeamMcInput() {
-        // Intentionally do not auto-fill any fields after entering Machine Number
+        const raw = document.getElementById('bu-mc-no')?.value || '';
+        const match = raw.match(/(\d+)/);
+        if (!match) return;
+        const loomNo = match[1];
+        const itemField = document.getElementById('bu-out-item');
+        const rpmField = document.getElementById('bu-rpm');
+        const latestItem = getLatestItemForMachine(loomNo);
+        const latestRpm = getLatestRpmForMachine(loomNo);
+        if (itemField && latestItem) itemField.value = latestItem;
+        if (rpmField && latestRpm !== '' && latestRpm != null) rpmField.value = latestRpm;
     }
 
     function calcBeamTotalDensity() {
@@ -4097,6 +4130,40 @@
         return { dfNumber, balanceLength: finalBal.toFixed(2) };
     }
 
+    // Beam Upload-এর নির্দিষ্ট Beam-এর Balance: Length থেকে ঐ D/F-এর
+    // Beam upload তারিখের পরের প্রতিদিনের Production বাদ দেওয়া হয়।
+    function getBeamUploadBalance(beam) {
+        const length = parseNumericLength(beam && beam.length);
+        if (!Number.isFinite(length)) return null;
+        const beamDate = parseYearMonth(beam.runDate || beam.date || '').iso || String(beam.runDate || beam.date || '').trim();
+        const df = normalizeDfNumber(beam.dfNumber || '');
+        const loom = String(beam.loomNo || '').trim();
+        let productionTotal = 0;
+        cachedRecords.forEach(r => {
+            const rDate = parseYearMonth(r.date || '').iso || String(r.date || '').trim();
+            if (beamDate && rDate && rDate < beamDate) return;
+            let sameBeam = false;
+            if (df) {
+                let rDf = String(r.dfNumber || '').trim();
+                if (!rDf) {
+                    const rLoom = String(r.loomNo || '').trim();
+                    const candidates = cachedBeamRecords.filter(b => String(b.loomNo || '').trim() === rLoom)
+                        .sort((a, b) => parseBeamTimestampForSort(b).localeCompare(parseBeamTimestampForSort(a)));
+                    const rBeam = candidates.find(b => {
+                        const bDate = parseYearMonth(b.runDate || b.date || '').iso || String(b.runDate || b.date || '').trim();
+                        return !rDate || !bDate || bDate <= rDate;
+                    }) || candidates[0];
+                    rDf = rBeam ? String(rBeam.dfNumber || '').trim() : '';
+                }
+                sameBeam = normalizeDfNumber(rDf) === df;
+            } else {
+                sameBeam = String(r.loomNo || '').trim() === loom;
+            }
+            if (sameBeam) productionTotal += getRecordProductionValue(r);
+        });
+        return Math.max(0, length - productionTotal);
+    }
+
     function handleInlineBeamKeydown(e) {
         if (e.key !== 'Enter') return;
         const row = e.target.closest('tr');
@@ -4155,15 +4222,17 @@
                 <td><input type="text" inputmode="text" id="bu-in-item" class="bu-excel-cell wide" value=""></td>
                 <td><input type="text" inputmode="text" id="bu-warp-lot" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="text" id="bu-weft-lot" class="bu-excel-cell narrow" value=""></td>
-                <td><input type="text" inputmode="decimal" id="bu-warp-dens-weaving" class="bu-excel-cell narrow" value="" oninput="calcBeamTotalDensity()"></td>
+                <td><input type="text" inputmode="decimal" id="bu-warp-dens-weaving" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-warp-dens-inspection" class="bu-excel-cell narrow" value=""></td>
-                <td><input type="text" inputmode="decimal" id="bu-weft-dens-weaving" class="bu-excel-cell narrow" value="" oninput="calcBeamTotalDensity()"></td>
+                <td><input type="text" inputmode="decimal" id="bu-weft-dens-weaving" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-weft-dens-inspection" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-width-weaving" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-width-inspection" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-total-density" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="numeric" id="bu-rpm" class="bu-excel-cell narrow" value=""></td>
                 <td><input type="text" inputmode="decimal" id="bu-length" class="bu-excel-cell narrow" value=""></td>
+                <td style="font-weight:700;background:#f1f5f9;">Auto</td>
+                <td style="background:#f1f5f9;">Auto</td>
                 <td><div class="bu-date-cell-wrap"><input type="text" inputmode="numeric" id="bu-run-date" class="bu-excel-cell" placeholder="DD-MM-YYYY" maxlength="10" value="" autocomplete="off" oninput="autoFormatDateText(this)"><span class="bu-cal-trigger" title="Select Date">📅<input type="date" id="bu-run-date-picker" onfocus="syncBeamPickerFromText('bu-run-date','bu-run-date-picker')" onclick="syncBeamPickerFromText('bu-run-date','bu-run-date-picker')" oninput="onBeamCalendarPicked('bu-run-date-picker','bu-run-date')" onchange="onBeamCalendarPicked('bu-run-date-picker','bu-run-date')"></span></div></td>
                 <td><input type="time" id="bu-run-time" class="bu-excel-cell time-cell" value=""></td>
                 <td>
@@ -4204,6 +4273,61 @@
         `;
     }
 
+    let beamFinishModalRecordId = null;
+
+    function openBeamFinishModal(id) {
+        if (currentRole !== 'entry' && currentRole !== 'admin') return;
+        const rec = cachedBeamRecords.find(r => String(r.id) === String(id));
+        if (!rec) return;
+        // Only incomplete Finish / Cutting entries can be completed from this quick form.
+        if (rec.finDate && rec.finTime && rec.finShift) return;
+        beamFinishModalRecordId = String(id);
+        document.getElementById('bu-finish-modal-record-label').textContent = `M/C ${rec.loomNo || '-'} | D/F ${rec.dfNumber || '-'}`;
+        document.getElementById('bu-modal-fin-date').value = parseInlineDate(rec.finDate || '');
+        document.getElementById('bu-modal-fin-time').value = rec.finTime || '';
+        document.getElementById('bu-modal-fin-shift').value = rec.finShift || '';
+        document.getElementById('bu-finish-modal-backdrop').style.display = 'flex';
+    }
+
+    function closeBeamFinishModal() {
+        const modal = document.getElementById('bu-finish-modal-backdrop');
+        if (modal) modal.style.display = 'none';
+        beamFinishModalRecordId = null;
+    }
+
+    async function saveBeamFinishDetails() {
+        if (currentRole !== 'entry' && currentRole !== 'admin') return;
+        if (!beamFinishModalRecordId) return;
+        const rec = cachedBeamRecords.find(r => String(r.id) === String(beamFinishModalRecordId));
+        if (!rec) return;
+        const finDate = document.getElementById('bu-modal-fin-date').value;
+        const finTime = document.getElementById('bu-modal-fin-time').value;
+        const finShift = document.getElementById('bu-modal-fin-shift').value;
+        if (!finDate || !finTime || !finShift) {
+            alert('Please enter Finish Date, Finish Time and Finish Shift.');
+            return;
+        }
+        const updatedRec = { ...rec, finDate, finTime, finShift };
+        const idx = cachedBeamRecords.findIndex(r => String(r.id) === String(updatedRec.id));
+        if (idx >= 0) cachedBeamRecords[idx] = updatedRec;
+        localStorage.setItem(BEAM_UPLOAD_KEY, JSON.stringify(cachedBeamRecords));
+        renderBeamUploadTable();
+        try {
+            // Update only the three Finish fields so Entry User never overwrites other Beam data.
+            const res = await fetch(`${FIREBASE_DB_URL}/beam_upload_records/${encodeURIComponent(updatedRec.id)}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ finDate, finTime, finShift })
+            });
+            if (!res.ok) throw new Error('Finish details update failed');
+            setSyncIndicator(true);
+            closeBeamFinishModal();
+        } catch (err) {
+            setSyncIndicator(false);
+            alert('Finish information saved on this device, but cloud sync failed. Please check internet connection and try again.');
+        }
+    }
+
     function renderBeamUploadTable() {
         populateBeamLoomFilter();
         const canEnter = currentRole === 'entry' || currentRole === 'admin';
@@ -4226,13 +4350,11 @@
 
         const firstBlankRow = buildFirstBlankEntryRowHtml(canEnter);
 
-        let totalLength = 0;
         const rowsHtml = filtered.map(r => {
             const safeId = escapeHtml(String(r.id || ''));
             const nc = r.newOrCutting === 'Cutting' ? 'Cutting' : 'New';
             const pillCls = nc === 'Cutting' ? 'beam-status-finished' : 'beam-status-running';
             const lenVal = r.length !== '' && r.length != null && Number.isFinite(Number(r.length)) ? Number(r.length) : 0;
-            totalLength += lenVal;
 
             let actionTd = '';
             if (canEnter) {
@@ -4243,8 +4365,12 @@
                 actionTd = `<td><div class="action-btns">${copyBtn}${adminBtns}</div></td>`;
             }
 
+            const finishPending = !(r.finDate && r.finTime && r.finShift);
+            const finishRowAttrs = canEnter && finishPending
+                ? `class="bu-finish-pending-row" title="Click to add Finish Date, Time and Shift" onclick="openBeamFinishModal(${JSON.stringify(String(r.id || ''))})"`
+                : '';
             return `
-                <tr>
+                <tr ${finishRowAttrs}>
                     <td style="font-weight:700;">${escapeHtml(r.loomNo || '-')}</td>
                     <td style="font-weight:700;">${escapeHtml(r.dfNumber || '-')}</td>
                     <td>${escapeHtml(r.outItemName || '-')}</td>
@@ -4260,12 +4386,14 @@
                     <td style="font-weight:700;">${escapeHtml(r.totalDensity || '-')}</td>
                     <td>${escapeHtml(r.rpm || '-')}</td>
                     <td style="font-weight:700;">${lenVal > 0 ? lenVal : '-'}</td>
+                    <td style="font-weight:700;">${(() => { const bal = getBeamUploadBalance(r); return bal == null ? '-' : bal.toFixed(2); })()}</td>
+                    <td>${(() => { const bal = getBeamUploadBalance(r); return bal != null && bal < 1000 ? '<span style="color:#dc2626;font-weight:900;">LOW BALANCE</span>' : '-'; })()}</td>
                     <td>${r.runDate ? escapeHtml(formatDateDMY(r.runDate)) : '-'}</td>
                     <td>${escapeHtml(r.runTime || '-')}</td>
                     <td>${escapeHtml(r.runShift || '-')}</td>
-                    <td>${r.finDate ? escapeHtml(formatDateDMY(r.finDate)) : '-'}</td>
-                    <td>${escapeHtml(r.finTime || '-')}</td>
-                    <td>${escapeHtml(r.finShift || '-')}</td>
+                    <td>${finishPending && canEnter ? `<button type="button" class="bu-finish-edit-btn" onclick="event.stopPropagation();openBeamFinishModal('${safeId}')">${r.finDate ? escapeHtml(formatDateDMY(r.finDate)) : 'Add Finish Date'}</button>` : (r.finDate ? escapeHtml(formatDateDMY(r.finDate)) : '-')}</td>
+                    <td>${finishPending && canEnter ? `<button type="button" class="bu-finish-edit-btn" onclick="event.stopPropagation();openBeamFinishModal('${safeId}')">${escapeHtml(r.finTime || 'Add Time')}</button>` : escapeHtml(r.finTime || '-')}</td>
+                    <td>${finishPending && canEnter ? `<button type="button" class="bu-finish-edit-btn" onclick="event.stopPropagation();openBeamFinishModal('${safeId}')">${escapeHtml(r.finShift || 'Add Shift')}</button>` : escapeHtml(r.finShift || '-')}</td>
                     <td><span class="beam-status-pill ${pillCls}">${escapeHtml(nc)}</span></td>
                     <td>${escapeHtml(r.uploadOperator || '-')}</td>
                     <td>${escapeHtml(r.checkQc || '-')}</td>
@@ -4276,15 +4404,6 @@
             `;
         }).join('');
 
-        const trailingCols = canEnter ? '<td colspan="12"></td>' : '<td colspan="11"></td>';
-        const totalRow = `
-            <tr style="background:#eff6ff;font-weight:800;">
-                <td colspan="14" style="text-align:right;padding-right:12px;">Total Length (${filtered.length} Records)</td>
-                <td style="color:#1e3a8a;">${totalLength.toFixed(2)}</td>
-                ${trailingCols}
-            </tr>
-        `;
-
         const existingEntryRow = document.getElementById('bu-first-entry-row');
         if (canEnter && existingEntryRow) {
             // Keep the existing first entry row intact in DOM so open date/time pickers never close or lose values
@@ -4293,9 +4412,9 @@
             while (existingEntryRow.nextSibling) {
                 tbody.removeChild(existingEntryRow.nextSibling);
             }
-            existingEntryRow.insertAdjacentHTML('afterend', rowsHtml + totalRow);
+            existingEntryRow.insertAdjacentHTML('afterend', rowsHtml);
         } else {
-            tbody.innerHTML = firstBlankRow + rowsHtml + totalRow;
+            tbody.innerHTML = firstBlankRow + rowsHtml;
             if (editingBeamRecordId) {
                 const activeRec = cachedBeamRecords.find(r => String(r.id) === String(editingBeamRecordId));
                 if (activeRec) {
