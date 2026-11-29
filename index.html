@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0756a5" />
+  <title>WATER JET PARTS — Production Tracking</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #0756a5;
+      --primary-dark: #053e78;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #14202e;
+      --muted: #5c6b7c;
+      --border: #dce4ee;
+      --success: #0e7a47;
+      --warn: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(7, 86, 165, 0.2);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .user-badge {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    .login-card {
+      max-width: 420px;
+      margin: 36px auto;
+    }
+
+    h1, h2, h3 {
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(7, 86, 165, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e9eff6;
+      color: var(--text);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .running {
+      background: #fef3c7;
+      color: var(--warn);
+    }
+
+    .finished {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .msg.error {
+      display: block;
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .msg.ok {
+      display: block;
+      background: #dcfce7;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WATER JET PARTS</div>
+    <div class="actions-row" style="margin-bottom:0;">
+      <button id="installBtn" class="btn btn-logout hidden" type="button">Install App</button>
+      <span id="userBadge" class="user-badge hidden"></span>
+      <button id="logoutBtn" class="btn btn-logout hidden" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login Section -->
+    <section id="loginSection" class="card login-card">
+      <h1>PRODUCTION TRACKING</h1>
+      <p class="muted">Sign in to manage Beam Upload, Production &amp; Balance Length.</p>
+      <div id="loginMsg" class="msg"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="userIdInput">User ID</label>
+          <input id="userIdInput" type="text" placeholder="Enter User ID" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" placeholder="Enter Password" required autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary" type="submit">Sign In</button>
+      </form>
+      <p class="muted" style="margin-top:12px;margin-bottom:0;font-size:0.78rem;">
+        Default roles: <strong>admin</strong> / <strong>1234</strong>, <strong>operator</strong> / <strong>1234</strong>, <strong>supervisor</strong> / <strong>1234</strong>
+      </p>
+    </section>
+
+    <!-- App Section -->
+    <section id="appSection" class="hidden">
+      <div id="appMsg" class="msg"></div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Total Beams</div>
+          <div id="statBeams" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Production</div>
+          <div id="statProd" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Running Beams</div>
+          <div id="statRunning" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Finished Beams</div>
+          <div id="statFinished" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="summaryTab" type="button">Summary &amp; Balance</button>
+        <button class="tab-btn" data-tab="beamTab" type="button">Beam Upload</button>
+        <button class="tab-btn" data-tab="prodTab" type="button">Production Entry</button>
+        <button class="tab-btn" data-tab="syncTab" type="button">Firebase &amp; Data</button>
+      </div>
+
+      <!-- Summary & Balance Tab -->
+      <div id="summaryTab" class="card tab-panel">
+        <h2>D/F Number Balance Summary</h2>
+        <p class="muted">Balance Length = Beam Length − Total Production (specific D/F Number)</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>D/F Number</th>
+                <th>Machine</th>
+                <th>Beam Length</th>
+                <th>Total Production</th>
+                <th>Balance Length</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Beam Upload Tab -->
+      <div id="beamTab" class="card tab-panel hidden">
+        <h2>Beam Upload</h2>
+        <form id="beamForm">
+          <div class="grid">
+            <div class="field">
+              <label for="beamDf">D/F Number</label>
+              <input id="beamDf" type="text" placeholder="e.g. DF-101" required />
+            </div>
+            <div class="field">
+              <label for="beamMachine">Machine</label>
+              <select id="beamMachine">
+                <option value="Machine 1">Machine 1</option>
+                <option value="Machine 2">Machine 2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="beamLength">Beam Length</label>
+              <input id="beamLength" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label for="beamDate">Date</label>
+              <input id="beamDate" type="date" required />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save Beam</button>
+        </form>
+      </div>
+
+      <!-- Production Entry Tab -->
+      <div id="prodTab" class="card tab-panel hidden">
+        <h2>Production Entry</h2>
+        <form id="prodForm">
+          <div class="grid">
+            <div class="field">
+              <label for="prodDf">D/F Number</label>
+              <input id="prodDf" type="text" placeholder="e.g. DF-101" required />
+            </div>
+            <div class="field">
+              <label for="prodMachine">Machine</label>
+              <select id="prodMachine">
+                <option value="Machine 1">Machine 1</option>
+                <option value="Machine 2">Machine 2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prodLength">Production Length</label>
+              <input id="prodLength" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label for="prodDate">Date</label>
+              <input id="prodDate" type="date" required />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Add Production</button>
+        </form>
+
+        <h3 style="margin-top:20px;">Recent Production Logs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>D/F Number</th>
+                <th>Machine</th>
+                <th>Length</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="prodTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Firebase & Data Tab -->
+      <div id="syncTab" class="card tab-panel hidden">
+        <h2>Firebase Realtime Database Config</h2>
+        <p class="muted">Optional: Enter your Firebase Realtime Database URL to sync records across devices.</p>
+        <div class="field">
+          <label for="firebaseUrlInput">Database URL</label>
+          <input id="firebaseUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <div class="actions-row">
+          <button id="saveFbBtn" class="btn btn-secondary" type="button">Save URL</button>
+          <button id="pushFbBtn" class="btn btn-success" type="button">Push to Firebase</button>
+          <button id="pullFbBtn" class="btn btn-secondary" type="button">Pull from Firebase</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "wjp_production_state_v1";
+    const USERS = {
+      admin: { password: "1234", role: "admin", name: "Admin" },
+      operator: { password: "1234", role: "operator", name: "Operator" },
+      supervisor: { password: "1234", role: "supervisor", name: "Supervisor" }
+    };
+
+    const defaultState = () => ({
+      session: null,
+      beams: [],
+      productions: [],
+      firebaseUrl: ""
+    });
+
+    let state = loadState();
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          session: parsed.session || null,
+          beams: Array.isArray(parsed.beams) ? parsed.beams : [],
+          productions: Array.isArray(parsed.productions) ? parsed.productions : [],
+          firebaseUrl: parsed.firebaseUrl || ""
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function parseNum(val) {
+      const n = parseFloat(String(val ?? "0").replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeDf(df) {
+      return String(df || "").trim().toUpperCase();
+    }
+
+    function showMsg(el, text, isError = false) {
+      el.textContent = text;
+      el.className = "msg " + (isError ? "error" : "ok");
+    }
+
+    function clearMsg(el) {
+      el.textContent = "";
+      el.className = "msg";
+    }
+
+    function canEditBeam() {
+      return state.session && (state.session.role === "admin" || state.session.role === "operator");
+    }
+
+    function canApproveFinish() {
+      return state.session && (state.session.role === "admin" || state.session.role === "supervisor");
+    }
+
+    function canDeleteRecord() {
+      return state.session && state.session.role === "admin";
+    }
+
+    function getProductionByDf(dfKey) {
+      return state.productions
+        .filter((p) => normalizeDf(p.df) === dfKey)
+        .reduce((sum, p) => sum + parseNum(p.length), 0);
+    }
+
+    function renderAll() {
+      const loginSection = document.getElementById("loginSection");
+      const appSection = document.getElementById("appSection");
+      const userBadge = document.getElementById("userBadge");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (!state.session) {
+        loginSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userBadge.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+
+      loginSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      userBadge.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      userBadge.textContent = `${state.session.name} (${state.session.role})`;
+
+      document.getElementById("firebaseUrlInput").value = state.firebaseUrl || "";
+
+      const summaryBody = document.getElementById("summaryTableBody");
+      summaryBody.innerHTML = "";
+
+      let runningCount = 0;
+      let finishedCount = 0;
+      let totalProdAll = 0;
+
+      state.productions.forEach((p) => {
+        totalProdAll += parseNum(p.length);
+      });
+
+      state.beams.forEach((beam, idx) => {
+        const dfKey = normalizeDf(beam.df);
+        const beamLen = parseNum(beam.length);
+        const totalProd = getProductionByDf(dfKey);
+        const balance = beamLen - totalProd;
+        const isFinished = beam.status === "Finished";
+
+        if (isFinished) finishedCount++;
+        else runningCount++;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(beam.df)}</strong></td>
+          <td>${escapeHtml(beam.machine || "-")}</td>
+          <td>${beamLen.toFixed(2)}</td>
+          <td>${totalProd.toFixed(2)}</td>
+          <td><strong>${balance.toFixed(2)}</strong></td>
+          <td><span class="status-pill ${isFinished ? "finished" : "running"}">${isFinished ? "Finished" : "Running"}</span></td>
+          <td>
+            ${!isFinished && canApproveFinish() ? `<button class="btn btn-success" type="button" onclick="markFinished(${idx})">Finish</button>` : ""}
+            ${canDeleteRecord() ? `<button class="btn btn-danger" type="button" onclick="deleteBeam(${idx})">Delete</button>` : ""}
+          </td>
+        `;
+        summaryBody.appendChild(tr);
+      });
+
+      const prodBody = document.getElementById("prodTableBody");
+      prodBody.innerHTML = "";
+      state.productions.slice().reverse().forEach((prod, revIdx) => {
+        const realIdx = state.productions.length - 1 - revIdx;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(prod.date || "-")}</td>
+          <td><strong>${escapeHtml(prod.df)}</strong></td>
+          <td>${escapeHtml(prod.machine || "-")}</td>
+          <td>${parseNum(prod.length).toFixed(2)}</td>
+          <td>
+            ${canDeleteRecord() ? `<button class="btn btn-danger" type="button" onclick="deleteProd(${realIdx})">Delete</button>` : "-"}
+          </td>
+        `;
+        prodBody.appendChild(tr);
+      });
+
+      document.getElementById("statBeams").textContent = String(state.beams.length);
+      document.getElementById("statProd").textContent = totalProdAll.toFixed(2);
+      document.getElementById("statRunning").textContent = String(runningCount);
+      document.getElementById("statFinished").textContent = String(finishedCount);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.markFinished = function(idx) {
+      if (!canApproveFinish()) return;
+      if (state.beams[idx]) {
+        state.beams[idx].status = "Finished";
+        saveState();
+        renderAll();
+        showMsg(document.getElementById("appMsg"), "Beam marked as Finished.");
+      }
+    };
+
+    window.deleteBeam = function(idx) {
+      if (!canDeleteRecord()) return;
+      state.beams.splice(idx, 1);
+      saveState();
+      renderAll();
+      showMsg(document.getElementById("appMsg"), "Beam deleted.");
+    };
+
+    window.deleteProd = function(idx) {
+      if (!canDeleteRecord()) return;
+      state.productions.splice(idx, 1);
+      saveState();
+      renderAll();
+      showMsg(document.getElementById("appMsg"), "Production log deleted.");
+    };
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uid = document.getElementById("userIdInput").value.trim().toLowerCase();
+      const pwd = document.getElementById("passwordInput").value;
+      const loginMsg = document.getElementById("loginMsg");
+
+      const account = USERS[uid];
+      if (!account || account.password !== pwd) {
+        showMsg(loginMsg, "Invalid User ID or Password.", true);
+        return;
+      }
+
+      clearMsg(loginMsg);
+      state.session = { id: uid, role: account.role, name: account.name };
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.session = null;
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== target);
+        });
+      });
+    });
+
+    document.getElementById("beamForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const appMsg = document.getElementById("appMsg");
+      if (!canEditBeam()) {
+        showMsg(appMsg, "Only Operator or Admin can upload beams.", true);
+        return;
+      }
+
+      const df = document.getElementById("beamDf").value.trim();
+      const machine = document.getElementById("beamMachine").value;
+      const length = parseNum(document.getElementById("beamLength").value);
+      const date = document.getElementById("beamDate").value;
+
+      if (!df || length <= 0) {
+        showMsg(appMsg, "Please enter a valid D/F Number and Beam Length.", true);
+        return;
+      }
+
+      state.beams.push({
+        df,
+        machine,
+        length,
+        date,
+        status: "Running"
+      });
+
+      saveState();
+      renderAll();
+      e.target.reset();
+      document.getElementById("beamDate").valueAsDate = new Date();
+      showMsg(appMsg, "Beam saved.");
+    });
+
+    document.getElementById("prodForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const appMsg = document.getElementById("appMsg");
+      if (!canEditBeam()) {
+        showMsg(appMsg, "Only Operator or Admin can add production.", true);
+        return;
+      }
+
+      const df = document.getElementById("prodDf").value.trim();
+      const machine = document.getElementById("prodMachine").value;
+      const length = parseNum(document.getElementById("prodLength").value);
+      const date = document.getElementById("prodDate").value;
+
+      if (!df || length <= 0) {
+        showMsg(appMsg, "Please enter a valid D/F Number and Production Length.", true);
+        return;
+      }
+
+      state.productions.push({
+        df,
+        machine,
+        length,
+        date
+      });
+
+      saveState();
+      renderAll();
+      e.target.reset();
+      document.getElementById("prodDate").valueAsDate = new Date();
+      showMsg(appMsg, "Production recorded.");
+    });
+
+    document.getElementById("saveFbBtn").addEventListener("click", () => {
+      const url = document.getElementById("firebaseUrlInput").value.trim().replace(/\/+$/, "");
+      state.firebaseUrl = url;
+      saveState();
+      showMsg(document.getElementById("appMsg"), "Firebase URL saved.");
+    });
+
+    document.getElementById("pushFbBtn").addEventListener("click", async () => {
+      const appMsg = document.getElementById("appMsg");
+      if (!state.firebaseUrl) {
+        showMsg(appMsg, "Please save a Firebase Database URL first.", true);
+        return;
+      }
+      try {
+        const payload = {
+          beams: state.beams,
+          productions: state.productions,
+          updatedAt: new Date().toISOString()
+        };
+        const res = await fetch(`${state.firebaseUrl}/production_tracker.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Network response was not ok");
+        showMsg(appMsg, "Pushed data to Firebase.");
+      } catch (err) {
+        showMsg(appMsg, "Failed to push to Firebase. Check URL and database rules.", true);
+      }
+    });
+
+    document.getElementById("pullFbBtn").addEventListener("click", async () => {
+      const appMsg = document.getElementById("appMsg");
+      if (!state.firebaseUrl) {
+        showMsg(appMsg, "Please save a Firebase Database URL first.", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${state.firebaseUrl}/production_tracker.json`);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const data = await res.json();
+        if (data) {
+          state.beams = Array.isArray(data.beams) ? data.beams : [];
+          state.productions = Array.isArray(data.productions) ? data.productions : [];
+          saveState();
+          renderAll();
+          showMsg(appMsg, "Pulled latest data from Firebase.");
+        } else {
+          showMsg(appMsg, "No data found in Firebase yet.");
+        }
+      } catch (err) {
+        showMsg(appMsg, "Failed to pull from Firebase. Check URL and database rules.", true);
+      }
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installBtn").classList.remove("hidden");
+    });
+
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installBtn").classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    document.getElementById("beamDate").valueAsDate = new Date();
+    document.getElementById("prodDate").valueAsDate = new Date();
+    renderAll();
+  </script>
+</body>
+</html>
