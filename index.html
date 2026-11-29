@@ -4312,5 +4312,40 @@
     }
 </script>
 
+
+<!-- PWA Install helper -->
+<button id="pwa-install-btn" type="button" aria-label="Install Production Details Sheet">📲 Install App</button>
+<style>
+  #pwa-install-btn{position:fixed;right:16px;bottom:22px;z-index:99999;border:0;border-radius:999px;padding:12px 17px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.22);display:none;cursor:pointer}
+  #pwa-install-btn:active{transform:scale(.97)}
+</style>
+<script>
+(function(){
+  const installBtn=document.getElementById('pwa-install-btn');
+  let deferredInstallPrompt=null;
+  const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(isInstalled()){installBtn.style.display='none';return;}
+  installBtn.style.display='block';
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    installBtn.textContent='📲 Install App';
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredInstallPrompt=null;installBtn.style.display='none';
+  });
+  installBtn.addEventListener('click',async function(){
+    if(isInstalled()){installBtn.style.display='none';return;}
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      try{await deferredInstallPrompt.userChoice;}catch(e){}
+      deferredInstallPrompt=null;
+    }else{
+      alert('Chrome এখনও এই ওয়েবসাইটের Install prompt প্রস্তুত করেনি। কিছুক্ষণ ওয়েবসাইট ব্যবহার করে পরে আবার চেষ্টা করুন। Chrome-এর Menu (⋮) থেকে Install app বা Add to Home screen অপশন থাকলে সেটিও ব্যবহার করুন।');
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
