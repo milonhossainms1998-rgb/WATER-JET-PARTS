@@ -217,9 +217,8 @@ async function saveMachineInfo(){
   }else{
    pending={stopDate:data.stopDate||'',stopTime:data.stopTime||'',runningDate:data.runningDate||'',runningTime:data.runningTime||'',status:(pending&&pending.status)||data.status};
   }
-  // Keep the reason selected at the first stop entry; completing the running fields does not overwrite it.
-  if(pending&&pending.status)data.status=pending.status;
-  else if(history.length&&history[history.length-1].status)data.status=history[history.length-1].status;
+  // Keep the current machine status exactly as selected by the user.
+  // The original stop reason remains separately stored in pendingStop/downtimeHistory.
   data.downtimeHistory=history;data.pendingStop=pending;
   // Save locally first so a slow Firebase connection cannot leave the Save button stuck.
   let deleteQueue=readDowntimeDeleteOutbox();delete deleteQueue[machineId];persistDowntimeDeleteOutbox(deleteQueue);let archiveQueue=readDowntimeArchiveOutbox();archiveQueue[machineId]={data,stamp:Date.now()+'-'+Math.random().toString(36).slice(2)};persistDowntimeArchiveOutbox(archiveQueue);
