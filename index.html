@@ -601,3 +601,27 @@ auth.onAuthStateChanged(u=>{let role=sessionStorage.getItem('wjpmRole');if(!u&&!
 @media(max-width:600px){#innerPageChrome{min-height:82px;padding:5px 7px;gap:4px}.inner-page-title{font-size:clamp(15px,4.3vw,21px);gap:6px}.inner-page-nav{gap:5px}#innerPageChrome #globalLogoutButton,#innerPageChrome #homeQuickButton,#innerPageChrome #globalBackButton{padding:7px 4px!important;font-size:10px!important;border-radius:13px!important}#homeOnlyDateTimeBadge{margin:18px auto 24px!important;padding:10px 12px!important;font-size:15px!important}#globalConnectionBadge{top:5px!important;right:5px!important;font-size:9px!important;padding:4px 6px!important}}
 @media(max-width:360px){.inner-page-title{font-size:14px}.inner-page-nav{gap:3px}#innerPageChrome #globalLogoutButton,#innerPageChrome #homeQuickButton,#innerPageChrome #globalBackButton{font-size:9px!important;padding:6px 2px!important}}
 </style>
+
+<script id="mobile-device-back-navigation">
+(function(){
+  if(window.__wjpmMobileBackBound)return;
+  window.__wjpmMobileBackBound=true;
+  const originalSetGlobalPageNav=window.setGlobalPageNav;
+  if(typeof originalSetGlobalPageNav==='function'&&!originalSetGlobalPageNav.__mobileHistoryBack){
+    const wrapped=function(showBack){
+      originalSetGlobalPageNav(showBack);
+      if(showBack){
+        try{history.pushState({wjpmAppNavigation:true,stamp:Date.now()},'',location.href)}catch(e){console.warn('Mobile back navigation setup failed:',e)}
+      }
+    };
+    wrapped.__mobileHistoryBack=true;
+    window.setGlobalPageNav=wrapped;
+  }
+  window.addEventListener('popstate',function(){
+    const role=sessionStorage.getItem('wjpmRole');
+    const page=sessionStorage.getItem('wjpmPage')||'';
+    if(!role||!page||page==='home'||page==='login')return;
+    if(typeof window.globalPageBack==='function')window.globalPageBack();
+  });
+})();
+</script>
