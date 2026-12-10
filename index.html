@@ -602,26 +602,40 @@ auth.onAuthStateChanged(u=>{let role=sessionStorage.getItem('wjpmRole');if(!u&&!
 @media(max-width:360px){.inner-page-title{font-size:14px}.inner-page-nav{gap:3px}#innerPageChrome #globalLogoutButton,#innerPageChrome #homeQuickButton,#innerPageChrome #globalBackButton{font-size:9px!important;padding:6px 2px!important}}
 </style>
 
-<script id="mobile-device-back-navigation">
+<script id="mobile-device-back-navigation-v2">
 (function(){
-  if(window.__wjpmMobileBackBound)return;
-  window.__wjpmMobileBackBound=true;
-  const originalSetGlobalPageNav=window.setGlobalPageNav;
-  if(typeof originalSetGlobalPageNav==='function'&&!originalSetGlobalPageNav.__mobileHistoryBack){
-    const wrapped=function(showBack){
-      originalSetGlobalPageNav(showBack);
-      if(showBack){
-        try{history.pushState({wjpmAppNavigation:true,stamp:Date.now()},'',location.href)}catch(e){console.warn('Mobile back navigation setup failed:',e)}
-      }
-    };
-    wrapped.__mobileHistoryBack=true;
-    window.setGlobalPageNav=wrapped;
+  if(window.__wjpmMobileBackBoundV2)return;
+  window.__wjpmMobileBackBoundV2=true;
+  let sequence=0;
+  function addAppHistoryEntry(){
+    const page=sessionStorage.getItem('wjpmPage')||'';
+    if(!page||page==='home'||page==='login')return;
+    try{
+      history.pushState({wjpmAppNavigation:true,page:page,sequence:++sequence},'',location.href);
+    }catch(e){console.warn('Could not add app navigation history entry:',e)}
   }
+  // Add a browser-history entry AFTER the app has switched its stored page.
+  // Wrapping page-opening functions is more reliable than observing button styling.
+  ['openFloor','openDowntimePage','openTechnicianWork','enterManagement'].forEach(function(name){
+    const original=window[name];
+    if(typeof original!=='function')return;
+    const wrapped=function(){
+      const result=original.apply(this,arguments);
+      addAppHistoryEntry();
+      return result;
+    };
+    wrapped.__wjpmHistoryWrapped=true;
+    window[name]=wrapped;
+  });
+  // Keep a root entry so the first Back press from an inner page is handled here.
+  try{history.replaceState({wjpmRootEntry:true},'',location.href)}catch(e){console.warn('Back navigation initialization failed:',e)}
   window.addEventListener('popstate',function(){
     const role=sessionStorage.getItem('wjpmRole');
     const page=sessionStorage.getItem('wjpmPage')||'';
     if(!role||!page||page==='home'||page==='login')return;
+    // Re-arm before changing the page, so Chrome does not leave the app.
+    addAppHistoryEntry();
     if(typeof window.globalPageBack==='function')window.globalPageBack();
-  });
+  },false);
 })();
 </script>
