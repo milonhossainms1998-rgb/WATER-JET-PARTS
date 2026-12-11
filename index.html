@@ -227,6 +227,19 @@ img,svg,video,canvas{max-width:100%;height:auto}
 @media(orientation:landscape) and (max-height:520px){.home-topbar{height:72px}.home-grid{margin-top:80px;margin-bottom:60px;gap:12px}.home-card{min-height:105px}.home-card-icon{font-size:48px}.home-card strong{font-size:22px}}
 </style>
 
+
+<style id="login-page-shared-background">
+/* Use the exact same background image as the home screen on the login screen. */
+#loginPage{
+  position:relative!important;isolation:isolate;overflow:hidden;
+  min-height:100vh!important;min-height:100dvh!important;
+  background-image:linear-gradient(180deg,rgba(3,28,52,.48),rgba(0,35,66,.58)),url("Water_Jet_Background.jpg")!important;
+  background-position:center center!important;background-size:cover!important;
+  background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+#loginPage .login-box{position:relative;z-index:1;background:rgba(255,255,255,.94)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:0 18px 48px rgba(0,15,35,.42)!important}
+@media(max-width:600px){#loginPage{background-attachment:scroll!important}#loginPage .login-box{max-width:560px}}
+</style>
 </head><body>
 <div id="loginPage"><div class="login-box"><h2>WATER JET FLOOR</h2><div class="login-field"><label for="username">USER ID</label><input inputmode="text" type="text" id="username" placeholder="User ID" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();get('password').focus()}"></div><div class="login-field"><label for="password">PASSWORD</label><input type="password" id="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();login()}"></div><button class="login-btn" onclick="login()">LOGIN</button><div class="login-separator">OR</div><button class="guest-login-btn" onclick="guestLogin()">CONTINUE AS GUEST</button><p id="loginError" style="color:#dc3545;font-size:13px;min-height:18px"></p></div></div>
 <div id="homePage">
